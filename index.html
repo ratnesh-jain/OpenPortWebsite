@@ -302,14 +302,14 @@
               </div>
             </div>
 
-            <!-- Closed state prompt -->
-            <div class="popover-closed-hint" id="popoverClosedHint" hidden>
-              <p>OpenPorts is waiting in the menu bar.</p>
-              <button class="btn btn-secondary btn-sm" id="reopenPopoverBtn" type="button">Click the network icon to open</button>
-            </div>
-
             <!-- Toast inside stage -->
             <div class="demo-toast" id="demoToast" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Closed state prompt (placed below the desktop stage to avoid overlapping controls) -->
+          <div class="popover-closed-hint" id="popoverClosedHint" hidden>
+            <p>OpenPorts is waiting in the menu bar.</p>
+            <button class="btn btn-secondary btn-sm" id="reopenPopoverBtn" type="button">Click the network icon to open</button>
           </div>
 
           <p class="stage-caption">
