@@ -152,6 +152,7 @@
     {
       port: 3000,
       kind: "TCP",
+      address: "*:3000",
       services: [
         { name: "/usr/local/bin/node", pid: 4821 },
         { name: "/usr/local/bin/node", pid: 4822 }
@@ -160,33 +161,48 @@
     {
       port: 5173,
       kind: "TCP",
+      address: "127.0.0.1:5173",
       services: [{ name: "/opt/homebrew/bin/node", pid: 6142 }]
     },
     {
       port: 5353,
       kind: "UDP",
+      address: "*:5353",
       services: [{ name: "mDNSResponder", pid: 344 }]
     },
     {
       port: 5432,
       kind: "TCP",
+      address: "127.0.0.1:5432",
       services: [{ name: "/opt/homebrew/opt/postgresql/bin/postgres", pid: 912 }]
     },
     {
       port: 6379,
       kind: "TCP",
+      address: "127.0.0.1:6379",
       services: [{ name: "/opt/homebrew/bin/redis-server", pid: 1208 }]
     },
     {
       port: 8080,
       kind: "TCP",
+      address: "*:8080",
       services: [{ name: "/usr/bin/python3", pid: 7315 }]
     },
     {
       port: 1900,
       kind: "UDP",
+      address: "*:1900",
       services: [{ name: "/usr/libexec/rapportd", pid: 498 }]
     }
+  ];
+
+  const SPAWNABLE_SERVERS = [
+    { port: 3001, kind: "TCP", address: "*:3001", name: "/usr/local/bin/next-server" },
+    { port: 8000, kind: "TCP", address: "127.0.0.1:8000", name: "/opt/homebrew/bin/uvicorn" },
+    { port: 8088, kind: "TCP", address: "*:8088", name: "/usr/local/bin/docker-proxy" },
+    { port: 443, kind: "TCP", address: "*:443", name: "/opt/homebrew/bin/caddy" },
+    { port: 3002, kind: "TCP", address: "127.0.0.1:3002", name: "/opt/homebrew/bin/grafana" },
+    { port: 5354, kind: "UDP", address: "127.0.0.1:5354", name: "/opt/homebrew/sbin/dnsmasq" }
   ];
 
   const state = {
@@ -196,15 +212,20 @@
     isRefreshing: false,
     isOpen: true,
     confirmingPID: null,
+    expandedPort: null,
+    newlySpawnedPort: null,
+    errorMessage: null,
     terminatingPIDs: new Set(),
     copiedPort: null,
-    lastUpdated: new Date()
+    lastUpdated: new Date(),
+    nextPID: 8400
   };
 
   function cloneInitial() {
     return INITIAL_ENDPOINTS.map((item) => ({
       port: item.port,
       kind: item.kind,
+      address: item.address,
       services: item.services.map((s) => ({ ...s }))
     }));
   }
@@ -219,14 +240,49 @@
   const popClearSearch = document.getElementById("popClearSearch");
   const popSegThumb = document.getElementById("popSegThumb");
   const popSegButtons = Array.from(document.querySelectorAll(".pop-seg-btn"));
+  const popErrorBanner = document.getElementById("popErrorBanner");
+  const popErrorText = document.getElementById("popErrorText");
+  const popErrorDismiss = document.getElementById("popErrorDismiss");
   const popList = document.getElementById("popList");
   const popUpdated = document.getElementById("popUpdated");
   const popResetBtn = document.getElementById("popResetBtn");
   const popQuitBtn = document.getElementById("popQuitBtn");
   const demoToast = document.getElementById("demoToast");
+  const sandboxLogList = document.getElementById("sandboxLogList");
+  const sbRefreshBtn = document.getElementById("sbRefreshBtn");
+  const sbSpawnBtn = document.getElementById("sbSpawnBtn");
+  const sbErrorBtn = document.getElementById("sbErrorBtn");
+  const sbResetBtn = document.getElementById("sbResetBtn");
+  const sandboxChips = Array.from(document.querySelectorAll(".sandbox-chip"));
 
   let toastTimer = null;
   let copyTimer = null;
+  let spawnFlashTimer = null;
+
+  function logEvent(tag, message) {
+    if (!sandboxLogList) return;
+    const item = document.createElement("li");
+    item.className = "sandbox-log-item";
+
+    const time = document.createElement("span");
+    time.className = "log-time";
+    time.textContent = formatTimestamp(new Date());
+
+    const badge = document.createElement("span");
+    badge.className = `log-tag log-tag-${tag.toLowerCase()}`;
+    badge.textContent = tag.toUpperCase();
+
+    const msg = document.createElement("span");
+    msg.className = "log-msg";
+    msg.textContent = message;
+
+    item.append(time, badge, msg);
+    sandboxLogList.prepend(item);
+
+    while (sandboxLogList.children.length > 24) {
+      sandboxLogList.removeChild(sandboxLogList.lastChild);
+    }
+  }
 
   function showToast(message) {
     demoToast.textContent = message;
@@ -283,10 +339,14 @@
 
   function triggerRefresh(showToastMessage) {
     if (state.isRefreshing) return;
+    if (!state.isOpen) setPopoverOpen(true);
     state.isRefreshing = true;
+    state.errorMessage = null;
     popRefreshBtn.classList.add("is-spinning");
     popUpdated.textContent = "Refreshing…";
+    renderErrorBanner();
     renderSubtitle();
+    logEvent("SCAN", "lsof -nP -iTCP -sTCP:LISTEN & -iUDP");
 
     setTimeout(() => {
       state.isRefreshing = false;
@@ -294,10 +354,71 @@
       popRefreshBtn.classList.remove("is-spinning");
       popUpdated.textContent = `Updated ${formatTimestamp(state.lastUpdated)}`;
       render();
+      logEvent("SCAN", `${state.entries.length} listening port(s) found`);
       if (showToastMessage) {
         showToast(`Scanned ${state.entries.length} listening ports`);
       }
-    }, 320);
+    }, 360);
+  }
+
+  function renderErrorBanner() {
+    if (!popErrorBanner) return;
+    if (state.errorMessage) {
+      popErrorText.textContent = state.errorMessage;
+      popErrorBanner.hidden = false;
+    } else {
+      popErrorBanner.hidden = true;
+    }
+  }
+
+  function renderQuickChips() {
+    sandboxChips.forEach((chip) => {
+      const match =
+        (chip.dataset.quickSearch || "") === state.searchText &&
+        (chip.dataset.quickProto || "ALL") === state.protocol;
+      chip.classList.toggle("is-active", match);
+    });
+  }
+
+  function spawnMockServer() {
+    if (!state.isOpen) setPopoverOpen(true);
+    const activePorts = new Set(state.entries.map((e) => e.port));
+    const available = SPAWNABLE_SERVERS.filter((s) => !activePorts.has(s.port));
+    let next;
+    if (available.length > 0) {
+      next = available[Math.floor(Math.random() * available.length)];
+    } else {
+      const port = 9000 + Math.floor(Math.random() * 900);
+      next = { port, kind: "TCP", address: `127.0.0.1:${port}`, name: "/usr/local/bin/dev-server" };
+    }
+    const pid = state.nextPID++;
+    state.entries.push({
+      port: next.port,
+      kind: next.kind,
+      address: next.address,
+      services: [{ name: next.name, pid }]
+    });
+    state.searchText = "";
+    state.protocol = "ALL";
+    popSearchInput.value = "";
+    state.newlySpawnedPort = next.port;
+    state.lastUpdated = new Date();
+    render();
+    logEvent("SPAWN", `${basename(next.name)} listening on :${next.port} (${next.kind}, PID ${pid})`);
+    showToast(`Spawned ${basename(next.name)} on port ${next.port}`);
+    clearTimeout(spawnFlashTimer);
+    spawnFlashTimer = setTimeout(() => {
+      state.newlySpawnedPort = null;
+      render();
+    }, 1250);
+  }
+
+  function triggerSimulatedError() {
+    if (!state.isOpen) setPopoverOpen(true);
+    state.errorMessage = "Port discovery failed: Permission denied running /usr/sbin/lsof";
+    renderErrorBanner();
+    logEvent("ERR", state.errorMessage);
+    showToast("Simulated error banner — click × to dismiss");
   }
 
   function renderSubtitle() {
@@ -370,8 +491,15 @@
   function render() {
     renderSubtitle();
     renderSegmentedControl();
+    renderErrorBanner();
+    renderQuickChips();
     popClearSearch.hidden = state.searchText.length === 0;
-    popResetBtn.hidden = state.entries.length === INITIAL_ENDPOINTS.length;
+    const isModified =
+      state.entries.length !== INITIAL_ENDPOINTS.length ||
+      state.searchText.length > 0 ||
+      state.protocol !== "ALL" ||
+      state.errorMessage !== null;
+    popResetBtn.hidden = !isModified;
     if (!state.isRefreshing) {
       popUpdated.textContent = `Updated ${formatTimestamp(state.lastUpdated)}`;
     }
@@ -393,15 +521,22 @@
       const isConfirming = primary && state.confirmingPID === primary.pid;
       const isTerminating = primary && state.terminatingPIDs.has(primary.pid);
       const isCopied = state.copiedPort === entry.port;
+      const isExpanded = state.expandedPort === entry.port;
 
       const row = document.createElement("div");
       row.className = "port-row";
       row.setAttribute("role", "listitem");
       if (isConfirming) row.classList.add("is-confirming");
       if (isCopied) row.classList.add("did-copy");
+      if (state.newlySpawnedPort === entry.port) row.classList.add("is-new");
 
       const main = document.createElement("div");
       main.className = "port-row-main";
+      main.addEventListener("click", (event) => {
+        if (event.target.closest("button")) return;
+        state.expandedPort = isExpanded ? null : entry.port;
+        render();
+      });
 
       const portCol = document.createElement("div");
       portCol.className = "port-col";
@@ -451,7 +586,10 @@
               `Open http://localhost:${entry.port}`,
               "",
               `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`,
-              () => showToast(`Preview: would open http://localhost:${entry.port}`)
+              () => {
+              logEvent("FIND", `open http://localhost:${entry.port}`);
+              showToast(`Preview: would open http://localhost:${entry.port}`);
+            }
             )
           );
         }
@@ -469,6 +607,7 @@
               }
               state.copiedPort = entry.port;
               render();
+              logEvent("COPY", `copied port ${entry.port} to clipboard`);
               showToast(`Copied port ${entry.port}`);
               clearTimeout(copyTimer);
               copyTimer = setTimeout(() => {
@@ -497,6 +636,27 @@
       }
 
       row.appendChild(main);
+
+      if (isExpanded && primary && !isConfirming) {
+        const details = document.createElement("div");
+        details.className = "port-details";
+        const pathLine = document.createElement("div");
+        pathLine.innerHTML = `<strong>path:</strong> `;
+        pathLine.appendChild(document.createTextNode(primary.name));
+        const addrLine = document.createElement("div");
+        addrLine.innerHTML = `<strong>bind:</strong> `;
+        addrLine.appendChild(
+          document.createTextNode(`${entry.address || `*:${entry.port}`} (${entry.kind}${isTCP ? " LISTEN" : ""})`)
+        );
+        details.append(pathLine, addrLine);
+        if (entry.services.length > 1) {
+          const pidsLine = document.createElement("div");
+          pidsLine.innerHTML = `<strong>pids:</strong> `;
+          pidsLine.appendChild(document.createTextNode(entry.services.map((s) => s.pid).join(", ")));
+          details.appendChild(pidsLine);
+        }
+        row.appendChild(details);
+      }
 
       if (isConfirming && primary) {
         const bar = document.createElement("div");
@@ -550,17 +710,21 @@
   }
 
   function confirmTerminate(pid, force) {
+    const target = state.entries.find((entry) => entry.services[0]?.pid === pid);
+    const label = target ? `${basename(target.services[0].name)} (:${target.port})` : `PID ${pid}`;
     state.confirmingPID = null;
     if (state.terminatingPIDs.has(pid)) return;
     state.terminatingPIDs.add(pid);
     render();
+    logEvent("KILL", `kill -${force ? "9" : "15"} ${pid} → ${label}`);
 
     setTimeout(() => {
       state.terminatingPIDs.delete(pid);
       state.entries = state.entries.filter((entry) => entry.services[0]?.pid !== pid);
+      if (target && state.expandedPort === target.port) state.expandedPort = null;
       state.lastUpdated = new Date();
       render();
-      showToast(`Simulated ${force ? "SIGKILL" : "SIGTERM"} sent to PID ${pid}`);
+      showToast(`Simulated ${force ? "SIGKILL" : "SIGTERM"} sent to ${label}`);
     }, 340);
   }
 
@@ -569,10 +733,15 @@
     state.searchText = "";
     state.protocol = "ALL";
     state.confirmingPID = null;
+    state.expandedPort = null;
+    state.newlySpawnedPort = null;
+    state.errorMessage = null;
     state.terminatingPIDs.clear();
     state.lastUpdated = new Date();
     popSearchInput.value = "";
+    if (!state.isOpen) setPopoverOpen(true);
     render();
+    logEvent("SCAN", "demo reset — 7 initial ports restored");
     showToast("Demo ports restored");
   }
 
@@ -580,14 +749,45 @@
   reopenPopoverBtn.addEventListener("click", () => setPopoverOpen(true));
   popQuitBtn.addEventListener("click", () => {
     setPopoverOpen(false);
+    logEvent("SCAN", "popover closed (app stays in menu bar)");
     showToast("Popover closed — click the network icon to reopen");
   });
   popRefreshBtn.addEventListener("click", () => triggerRefresh(true));
   popResetBtn.addEventListener("click", resetDemo);
+  if (sbRefreshBtn) sbRefreshBtn.addEventListener("click", () => triggerRefresh(true));
+  if (sbSpawnBtn) sbSpawnBtn.addEventListener("click", spawnMockServer);
+  if (sbErrorBtn) sbErrorBtn.addEventListener("click", triggerSimulatedError);
+  if (sbResetBtn) sbResetBtn.addEventListener("click", resetDemo);
+  if (popErrorDismiss) {
+    popErrorDismiss.addEventListener("click", () => {
+      state.errorMessage = null;
+      render();
+      logEvent("SCAN", "error banner dismissed");
+    });
+  }
+
+  sandboxChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      if (!state.isOpen) setPopoverOpen(true);
+      state.searchText = chip.dataset.quickSearch || "";
+      state.protocol = chip.dataset.quickProto || "ALL";
+      popSearchInput.value = state.searchText;
+      render();
+      const count = getFilteredEntries().length;
+      const summary = state.searchText
+        ? `query="${state.searchText}" (${count} match${count === 1 ? "" : "es"})`
+        : `protocol=${state.protocol} (${count} match${count === 1 ? "" : "es"})`;
+      logEvent("FIND", summary);
+    });
+  });
 
   popSearchInput.addEventListener("input", (event) => {
     state.searchText = event.target.value;
     render();
+    if (state.searchText.trim().length > 0) {
+      const count = getFilteredEntries().length;
+      logEvent("FIND", `query="${state.searchText.trim()}" → ${count} match${count === 1 ? "" : "es"}`);
+    }
   });
 
   popClearSearch.addEventListener("click", () => {
@@ -595,15 +795,41 @@
     popSearchInput.value = "";
     popSearchInput.focus();
     render();
+    logEvent("FIND", "search cleared");
   });
 
   popSegButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       state.protocol = btn.dataset.protocol;
       render();
+      logEvent("FIND", `protocol filter → ${state.protocol}`);
     });
   });
 
+  document.addEventListener("keydown", (event) => {
+    const active = document.activeElement;
+    const isTyping = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
+    if (event.key === "Escape") {
+      if (state.confirmingPID !== null || state.errorMessage !== null) {
+        state.confirmingPID = null;
+        state.errorMessage = null;
+        render();
+      }
+      return;
+    }
+    if (isTyping) return;
+    if (event.key === "/") {
+      const demoSection = document.getElementById("demo");
+      if (demoSection) {
+        event.preventDefault();
+        if (!state.isOpen) setPopoverOpen(true);
+        popSearchInput.focus();
+      }
+    }
+  });
+
+  logEvent("SCAN", "lsof -nP -iTCP -sTCP:LISTEN & -iUDP");
+  logEvent("SCAN", "7 listening ports ready — try hovering or clicking");
   render();
 
   /* --------------------------------------------------------------------------
