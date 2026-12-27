@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="OpenPorts is an open-source native macOS menu bar utility for Apple Silicon, built with SwiftUI and The Composable Architecture. Download the .dmg from GitHub Releases to inspect listening TCP/UDP ports and stop processes in one click.">
+  <meta name="theme-color" content="#0A0D14">
+  <meta property="og:title" content="OpenPorts — macOS Menu Bar Port Inspector">
+  <meta property="og:description" content="See every listening TCP and UDP port on your Mac, filter by port, process, or PID, and open, copy, or terminate safely from the menu bar.">
+  <meta property="og:type" content="website">
+  <title>OpenPorts — Native macOS Menu Bar Port Inspector</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-blue"></div>
+    <div class="ambient-orb ambient-orb-orange"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="site-header" id="top">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="OpenPorts home">
+        <img class="brand-icon" src="./favicon.svg" alt="" width="28" height="28">
+        <span class="brand-name">OpenPorts</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#build">Build</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="icon-button github-nav-btn" data-gh="repo" href="https://github.com/ratnesh-jain/OpenPorts" target="_blank" rel="noopener noreferrer" aria-label="OpenPorts on GitHub" title="View source on GitHub">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"></path>
+          </svg>
+        </a>
+        <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="#download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="eyebrow reveal">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Open Source &middot; Native macOS Menu Bar Utility</span>
+        </div>
+
+        <h1 class="hero-title reveal">
+          See what’s listening.<br>
+          <span class="gradient-text">Stop it in one click.</span>
+        </h1>
+
+        <p class="hero-subtitle reveal">
+          OpenPorts lives quietly in your menu bar, discovers active TCP and UDP listeners with local <code>lsof</code> and <code>ps</code> calls, and lets you open, copy, or terminate any process safely.
+        </p>
+
+        <div class="hero-cta reveal">
+          <a class="btn btn-primary btn-lg" data-gh="dmg" href="https://github.com/ratnesh-jain/OpenPorts/releases/latest" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-release-cta-label>Download for Apple Silicon</span>
+          </a>
+          <a class="btn btn-secondary btn-lg" data-gh="repo" href="https://github.com/ratnesh-jain/OpenPorts" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"></path>
+            </svg>
+            View on GitHub
+          </a>
+        </div>
+
+        <ul class="hero-specs reveal" aria-label="Key characteristics">
+          <li>Free &amp; open source</li>
+          <li>Apple Silicon</li>
+          <li>No Dock icon</li>
+          <li>Local-only engine</li>
+          <li>SwiftUI + TCA</li>
+        </ul>
+
+        <a class="hero-preview-link reveal" href="#demo">
+          Try the interactive popover below
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </a>
+
+        <!-- Interactive macOS Menu Bar & Popover Stage -->
+        <div class="desktop-stage reveal" id="demo" aria-label="Interactive OpenPorts menu bar simulator">
+          <div class="mac-menubar">
+            <div class="mac-menubar-left">
+              <svg class="apple-mark" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"></path>
+              </svg>
+              <span class="menu-item-strong">Xcode</span>
+              <span class="menu-item-muted">File</span>
+              <span class="menu-item-muted">Edit</span>
+              <span class="menu-item-muted">View</span>
+              <span class="menu-item-muted">Product</span>
+            </div>
+            <div class="mac-menubar-right">
+              <span class="tray-icon-static" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                  <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                  <circle cx="12" cy="20" r="1"></circle>
+                </svg>
+              </span>
+              <button
+                class="status-item-btn is-active"
+                id="statusItemBtn"
+                type="button"
+                aria-expanded="true"
+                aria-controls="popoverWindow"
+                title="Toggle OpenPorts popover"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <ellipse cx="12" cy="12" rx="4.5" ry="9"></ellipse>
+                  <line x1="3.5" y1="9" x2="20.5" y2="9"></line>
+                  <line x1="3.5" y1="15" x2="20.5" y2="15"></line>
+                </svg>
+              </button>
+              <span class="mac-clock" id="macClock">Sat 06:14</span>
+            </div>
+          </div>
+
+          <div class="desktop-wallpaper">
+            <!-- Mock Popover -->
+            <div class="popover-shell" id="popoverWindow" role="region" aria-label="OpenPorts popover preview">
+              <div class="popover-arrow" aria-hidden="true"></div>
+              <div class="popover-card">
+                <!-- Popover Header -->
+                <div class="pop-header">
+                  <div class="pop-header-left">
+                    <div class="pop-app-glyph" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <ellipse cx="12" cy="12" rx="4.5" ry="9"></ellipse>
+                        <line x1="3.5" y1="9" x2="20.5" y2="9"></line>
+                        <line x1="3.5" y1="15" x2="20.5" y2="15"></line>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="pop-title">Open Ports</div>
+                      <div class="pop-subtitle" id="popSubtitle">7 listening ports</div>
+                    </div>
+                  </div>
+
+                  <button class="pop-refresh-btn" id="popRefreshBtn" type="button" title="Refresh listening ports (⌘R)" aria-label="Refresh listening ports">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                      <polyline points="21 3 21 9 15 9"></polyline>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="pop-filter-bar">
+                  <div class="pop-search">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                      id="popSearchInput"
+                      type="text"
+                      placeholder="Filter by port, service, or PID"
+                      aria-label="Filter by port, service, or PID"
+                      autocomplete="off"
+                    >
+                    <button class="pop-clear-search" id="popClearSearch" type="button" aria-label="Clear search" hidden>
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm3.7 12.3a1 1 0 0 1-1.4 1.4L12 13.4l-2.3 2.3a1 1 0 0 1-1.4-1.4L10.6 12 8.3 9.7a1 1 0 0 1 1.4-1.4L12 10.6l2.3-2.3a1 1 0 0 1 1.4 1.4L13.4 12z"></path>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="pop-segmented" role="tablist" aria-label="Protocol filter">
+                    <div class="pop-seg-thumb" id="popSegThumb" aria-hidden="true"></div>
+                    <button class="pop-seg-btn is-selected" type="button" role="tab" aria-selected="true" data-protocol="ALL">All</button>
+                    <button class="pop-seg-btn" type="button" role="tab" aria-selected="false" data-protocol="TCP">TCP</button>
+                    <button class="pop-seg-btn" type="button" role="tab" aria-selected="false" data-protocol="UDP">UDP</button>
+                  </div>
+                </div>
+
+                <!-- Port List -->
+                <div class="pop-list" id="popList" role="list"></div>
+
+                <!-- Popover Footer -->
+                <div class="pop-footer">
+                  <span class="pop-updated" id="popUpdated">Updated 06:14:08</span>
+                  <div class="pop-footer-right">
+                    <button class="pop-link-btn" id="popResetBtn" type="button" hidden>Reset Demo</button>
+                    <button class="pop-quit-btn" id="popQuitBtn" type="button" title="Toggle popover closed">Quit</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Closed state prompt -->
+            <div class="popover-closed-hint" id="popoverClosedHint" hidden>
+              <p>OpenPorts is waiting in the menu bar.</p>
+              <button class="btn btn-secondary btn-sm" id="reopenPopoverBtn" type="button">Click the network icon to open</button>
+            </div>
+
+            <!-- Toast inside stage -->
+            <div class="demo-toast" id="demoToast" role="status" aria-live="polite"></div>
+          </div>
+
+          <p class="stage-caption">
+            Interactive preview mirroring <code>PortsServiceView</code> &mdash; hover any row to open <code>localhost</code>, copy the port, or test the <code>SIGTERM</code> / <code>SIGKILL</code> confirmation flow.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Features</span>
+          <h2>Everything you need when a port is already in use.</h2>
+          <p>Focused, fast, and native to macOS—without turning a tiny utility into a bloated dashboard.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide reveal">
+            <div class="card-icon card-icon-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+                <rect x="11" y="10" width="10" height="10" rx="2"></rect>
+                <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                <line x1="10" y1="6" x2="10.01" y2="6"></line>
+              </svg>
+            </div>
+            <h3>Lives Quietly in the Menu Bar</h3>
+            <p>Runs as an accessory app (<code>LSUIElement = 1</code>) with zero Dock clutter. Clicking the <code>network</code> status item opens a crisp 360&times;440 SwiftUI popover and immediately refreshes your active listeners.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon card-icon-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <h3>Instant Search &amp; Protocol Filter</h3>
+            <p>Filter live across port numbers, protocols, process names, and PIDs, paired with a native <code>All</code> / <code>TCP</code> / <code>UDP</code> segmented control.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon card-icon-red" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+              </svg>
+            </div>
+            <h3>Safe Two-Step Termination</h3>
+            <p>Inline confirmation lets you choose graceful <code>Terminate</code> (<code>SIGTERM</code>) or <code>Force Kill</code> (<code>SIGKILL</code>), blocks self-termination, waits 200ms, and rescans automatically.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon card-icon-green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </div>
+            <h3>One-Click Port Actions</h3>
+            <p>Hover any row to copy the port number with checkmark confirmation, or open <code>http://localhost:&lt;port&gt;</code> straight in your default browser for TCP listeners.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <div class="card-icon card-icon-orange" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h3>Local-Only, Zero Telemetry</h3>
+            <p>Built on macOS built-ins—no background daemon, no analytics, no outbound requests. Just quick on-demand subprocess calls wrapped in a Swift actor.</p>
+          </article>
+
+          <article class="bento-card bento-wide reveal">
+            <div class="card-icon card-icon-purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"></path>
+              </svg>
+            </div>
+            <h3>Keyboard-First Details &amp; Clean Error Handling</h3>
+            <p>Use <kbd>⌘R</kbd> to rescan and <kbd>⌘Q</kbd> to quit. Hover process names for full executable paths and PIDs, see <code>+N more</code> when multiple services share a port, and get dismissible inline banners when discovery or termination fails.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section section-alt" id="how-it-works">
+      <div class="container">
+        <div class="how-grid">
+          <div class="how-content reveal">
+            <span class="section-kicker">How It Works</span>
+            <h2>From socket table to menu bar in three crisp steps.</h2>
+            <p class="how-lead"><code>NetworkLiveEngine</code> is a focused Swift <code>actor</code> that invokes standard macOS tools on demand and returns a typed <code>NetworkSnapshot</code>.</p>
+
+            <ol class="steps-list">
+              <li>
+                <span class="step-num">01</span>
+                <div>
+                  <h3>Discover listening sockets</h3>
+                  <p>Runs <code>lsof -nP -iTCP -sTCP:LISTEN</code> and <code>lsof -nP -iUDP</code>, parsing ports, protocols, and PIDs while skipping connected <code>-&gt;</code> UDP endpoints.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">02</span>
+                <div>
+                  <h3>Resolve owning processes</h3>
+                  <p>Caches process names via <code>ps -p &lt;pid&gt; -o comm=</code>, displaying the executable basename while preserving the full path in hover tooltips.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">03</span>
+                <div>
+                  <h3>Act and auto-refresh</h3>
+                  <p>Open TCP endpoints locally, copy port numbers, or send <code>SIGTERM</code> / <code>SIGKILL</code> via <code>Darwin.kill</code>—followed by a 200ms settle wait and fresh snapshot.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="code-panel reveal" aria-label="NetworkLiveEngine snapshot flow">
+            <div class="code-panel-bar">
+              <div class="traffic-lights" aria-hidden="true">
+                <span class="tl tl-red"></span>
+                <span class="tl tl-yellow"></span>
+                <span class="tl tl-green"></span>
+              </div>
+              <span class="code-filename">NetworkLiveEngine.swift</span>
+            </div>
+            <pre><code><span class="tok-kw">actor</span> <span class="tok-type">NetworkLiveEngine</span> {
+  <span class="tok-kw">func</span> <span class="tok-fn">refresh</span>() <span class="tok-kw">async</span> -&gt; <span class="tok-type">NetworkSnapshot</span> {
+    <span class="tok-kw">let</span> tcp = <span class="tok-type">Self</span>.<span class="tok-fn">lsofOutput</span>([<span class="tok-str">"-nP"</span>, <span class="tok-str">"-iTCP"</span>, <span class="tok-str">"-sTCP:LISTEN"</span>])
+    <span class="tok-kw">let</span> udp = <span class="tok-type">Self</span>.<span class="tok-fn">lsofOutput</span>([<span class="tok-str">"-nP"</span>, <span class="tok-str">"-iUDP"</span>])
+
+    <span class="tok-kw">let</span> entries = <span class="tok-type">Self</span>.<span class="tok-fn">parseLsofLines</span>(tcp)
+                + <span class="tok-type">Self</span>.<span class="tok-fn">parseLsofLines</span>(udp)
+
+    <span class="tok-cmt">// Resolve process executable names with /bin/ps</span>
+    <span class="tok-cmt">// Deduplicate ports and map services by PID</span>
+    <span class="tok-kw">return</span> <span class="tok-type">NetworkSnapshot</span>(ports: ports, services: services)
+  }
+
+  <span class="tok-kw">static func</span> <span class="tok-fn">terminate</span>(pid: <span class="tok-type">Int</span>, force: <span class="tok-type">Bool</span>) <span class="tok-kw">throws</span> {
+    <span class="tok-kw">let</span> signal = force ? <span class="tok-type">SIGKILL</span> : <span class="tok-type">SIGTERM</span>
+    <span class="tok-kw">guard</span> <span class="tok-type">Darwin</span>.<span class="tok-fn">kill</span>(targetPID, signal) == <span class="tok-num">0</span> <span class="tok-kw">else</span> {
+      <span class="tok-kw">throw</span> <span class="tok-type">NetworkServiceError</span>(reason: .terminationFailed(...))
+    }
+  }
+}</code></pre>
+            <div class="code-panel-foot">
+              <span class="pill-mini pill-tcp">TCP LISTEN</span>
+              <span class="pill-mini pill-udp">UDP BOUND</span>
+              <span class="pill-mini">Darwin.kill</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Architecture</span>
+          <h2>Modular Swift Package. Built with TCA.</h2>
+          <p>Click any target in <code>OpenPortsPackage</code> to inspect its files, dependencies, and role.</p>
+        </div>
+
+        <div class="arch-layout reveal">
+          <div class="arch-graph" role="tablist" aria-label="Swift Package modules">
+            <div class="arch-tier">
+              <button class="arch-node" type="button" role="tab" aria-selected="false" data-module="app">
+                <span class="arch-badge">App Target</span>
+                <strong>OpenPorts.app</strong>
+                <span class="arch-meta">MyApp · StatusItemHost</span>
+              </button>
+            </div>
+
+            <div class="arch-connector" aria-hidden="true"></div>
+
+            <div class="arch-tier">
+              <button class="arch-node is-active" type="button" role="tab" aria-selected="true" data-module="AppFeature">
+                <span class="arch-badge badge-library">Product</span>
+                <strong>AppFeature</strong>
+                <span class="arch-meta">Root reducer &amp; view</span>
+              </button>
+              <button class="arch-node" type="button" role="tab" aria-selected="false" data-module="AppFeatureTests">
+                <span class="arch-badge badge-test">Tests</span>
+                <strong>AppFeatureTests</strong>
+                <span class="arch-meta">Swift Testing · TestStore</span>
+              </button>
+            </div>
+
+            <div class="arch-connector" aria-hidden="true"></div>
+
+            <div class="arch-tier">
+              <button class="arch-node" type="button" role="tab" aria-selected="false" data-module="PortsServiceFeature">
+                <span class="arch-badge badge-library">Product</span>
+                <strong>PortsServiceFeature</strong>
+                <span class="arch-meta">State, actions, SwiftUI UI</span>
+              </button>
+            </div>
+
+            <div class="arch-connector" aria-hidden="true"></div>
+
+            <div class="arch-tier arch-tier-pair">
+              <button class="arch-node" type="button" role="tab" aria-selected="false" data-module="NetworkService">
+                <span class="arch-badge">Target</span>
+                <strong>NetworkService</strong>
+                <span class="arch-meta">DependencyClient + Engine</span>
+              </button>
+              <button class="arch-node" type="button" role="tab" aria-selected="false" data-module="Models">
+                <span class="arch-badge">Core</span>
+                <strong>Models</strong>
+                <span class="arch-meta">Sendable value types</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="arch-detail" id="archDetail" aria-live="polite">
+            <div class="arch-detail-head">
+              <span class="arch-detail-kind" id="archKind">Library Product</span>
+              <h3 id="archTitle">AppFeature</h3>
+            </div>
+            <p id="archDesc">The root Composable Architecture reducer that scopes state and actions into PortsServiceFeature, paired with AppView for the menu bar popover content.</p>
+
+            <div class="arch-detail-group">
+              <h4>Source Files</h4>
+              <ul class="arch-file-list" id="archFiles"></ul>
+            </div>
+
+            <div class="arch-detail-group">
+              <h4>Dependencies</h4>
+              <div class="arch-dep-chips" id="archDeps"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Build -->
+    <section class="section section-alt" id="download">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="section-kicker">Download &amp; Open Source</span>
+          <h2>Download the .dmg. Inspect every line.</h2>
+          <p>Install the latest prebuilt release from GitHub Releases in seconds, or clone the repository and build locally with Xcode.</p>
+        </div>
+
+        <!-- Featured DMG Download Card -->
+        <div class="download-card reveal">
+          <div class="download-card-main">
+            <div class="download-brand">
+              <img class="download-icon" src="./favicon.svg" alt="" width="56" height="56">
+              <div>
+                <div class="download-title-row">
+                  <h3>OpenPorts for Apple Silicon</h3>
+                  <span class="arch-chip">arm64</span>
+                  <span class="release-badge" data-release-tag>Latest Release</span>
+                </div>
+                <p class="download-meta" data-release-meta>Apple Silicon (arm64) &middot; GitHub Releases &middot; Free &amp; Open Source</p>
+              </div>
+            </div>
+
+            <div class="download-actions">
+              <a class="btn btn-primary btn-lg" data-gh="dmg" href="https://github.com/ratnesh-jain/OpenPorts/releases/latest" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span data-release-btn-label>Download .dmg</span>
+              </a>
+              <a class="btn btn-secondary btn-lg" data-gh="releases" href="https://github.com/ratnesh-jain/OpenPorts/releases" target="_blank" rel="noopener noreferrer">
+                All Releases
+              </a>
+            </div>
+          </div>
+
+          <div class="download-steps" aria-label="Installation steps">
+            <div class="dl-step">
+              <span class="dl-step-num">1</span>
+              <div>
+                <strong>Download <code data-release-asset>OpenPorts-0.1.0-arm64.dmg</code></strong>
+                <span>Grab the latest disk image directly from GitHub Releases.</span>
+              </div>
+            </div>
+            <div class="dl-step">
+              <span class="dl-step-num">2</span>
+              <div>
+                <strong>Move to Applications</strong>
+                <span>Open the <code>.dmg</code> and drag <code>OpenPorts.app</code> into <code>/Applications</code>.</span>
+              </div>
+            </div>
+            <div class="dl-step">
+              <span class="dl-step-num">3</span>
+              <div>
+                <strong>Launch in the menu bar</strong>
+                <span>Click the network icon to inspect and manage listening ports.</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="download-note">
+            Official release DMGs are signed with a <strong>Developer ID</strong> certificate and <strong>notarized by Apple</strong>, and include a matching <code>.sha256</code> checksum file on GitHub Releases.
+          </p>
+        </div>
+
+        <!-- Open Source & Build from Source -->
+        <div class="build-subheading reveal" id="build">
+          <h3>Prefer to build from source?</h3>
+          <div class="build-meta">
+            <span class="req-pill">Apple Silicon (arm64)</span>
+            <span class="req-pill">macOS 15+</span>
+            <span class="req-pill">Swift 6.3+</span>
+            <span class="req-pill">ComposableArchitecture 1.0+</span>
+            <span class="req-pill">swift-dependencies 1.0+</span>
+            <span class="req-pill">App Sandbox: Off (for lsof &amp; kill)</span>
+          </div>
+        </div>
+
+        <div class="build-grid build-grid-3 reveal">
+          <div class="build-card">
+            <div class="build-card-head">
+              <h3>1. Clone the repo</h3>
+              <button class="copy-cmd-btn" type="button" data-gh-copy="clone" data-copy="git clone https://github.com/ratnesh-jain/OpenPorts.git">Copy</button>
+            </div>
+            <pre><code data-gh-text="clone">git clone https://github.com/ratnesh-jain/OpenPorts.git</code></pre>
+            <p>Pull the complete source code and inspect every line before running.</p>
+          </div>
+
+          <div class="build-card">
+            <div class="build-card-head">
+              <h3>2. Open &amp; run in Xcode</h3>
+              <button class="copy-cmd-btn" type="button" data-copy="open OpenPorts/OpenPorts.xcodeproj">Copy</button>
+            </div>
+            <pre><code>open OpenPorts/OpenPorts.xcodeproj</code></pre>
+            <p>Select the <code>OpenPorts</code> scheme and run. It launches straight into the menu bar.</p>
+          </div>
+
+          <div class="build-card">
+            <div class="build-card-head">
+              <h3>3. Run the test suite</h3>
+              <button class="copy-cmd-btn" type="button" data-copy="cd OpenPorts/OpenPortsPackage && swift test">Copy</button>
+            </div>
+            <pre><code>cd OpenPorts/OpenPortsPackage &amp;&amp; swift test</code></pre>
+            <p>Runs <code>NetworkServiceTests</code> and <code>PortsServiceFeatureTests</code> with Swift Testing.</p>
+          </div>
+        </div>
+
+        <!-- Open Source Community Bar -->
+        <div class="oss-bar reveal">
+          <div class="oss-bar-copy">
+            <strong>Open Source on GitHub</strong>
+            <span>Found a bug or have an idea? Issues, feedback, and pull requests are welcome.</span>
+          </div>
+          <div class="oss-bar-links">
+            <a class="btn btn-secondary btn-sm" data-gh="repo" href="https://github.com/ratnesh-jain/OpenPorts" target="_blank" rel="noopener noreferrer">Source Code</a>
+            <a class="btn btn-secondary btn-sm" data-gh="issues" href="https://github.com/ratnesh-jain/OpenPorts/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a>
+            <a class="btn btn-secondary btn-sm" data-gh="releases" href="https://github.com/ratnesh-jain/OpenPorts/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./favicon.svg" alt="" width="24" height="24">
+        <div>
+          <strong>OpenPorts</strong>
+          <p>An open-source macOS (Apple Silicon) menu bar utility built with SwiftUI &amp; TCA.</p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#download">Download</a>
+        <a data-gh="repo" href="https://github.com/ratnesh-jain/OpenPorts" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a data-gh="releases" href="https://github.com/ratnesh-jain/OpenPorts/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a data-gh="issues" href="https://github.com/ratnesh-jain/OpenPorts/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+      </div>
+
+      <div class="footer-copy">
+        &copy; 2026 OpenPorts &middot; Open source on GitHub &middot; Created by Ratnesh Jain
+      </div>
+    </div>
+  </footer>
+
+  <script src="./script.js"></script>
+</body>
+</html>
