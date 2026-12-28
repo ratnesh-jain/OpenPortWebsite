@@ -10,7 +10,8 @@
   <meta property="og:description" content="See every listening TCP and UDP port on your Mac, filter by port, process, or PID, and open, copy, or terminate safely from the menu bar.">
   <meta property="og:type" content="website">
   <title>OpenPorts — Native macOS Menu Bar Port Inspector</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" href="./AppIcon1024@1x.png">
+  <link rel="apple-touch-icon" href="./AppIcon1024@1x.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -26,7 +27,7 @@
   <header class="site-header" id="top">
     <div class="container nav-inner">
       <a class="brand" href="#top" aria-label="OpenPorts home">
-        <img class="brand-icon" src="./favicon.svg" alt="" width="28" height="28">
+        <img class="brand-icon" src="./AppIcon1024@1x.png" alt="" width="28" height="28">
         <span class="brand-name">OpenPorts</span>
       </a>
 
@@ -114,11 +115,11 @@
               <svg class="apple-mark" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"></path>
               </svg>
-              <span class="menu-item-strong">Xcode</span>
+              <span class="menu-item-strong">Finder</span>
               <span class="menu-item-muted">File</span>
               <span class="menu-item-muted">Edit</span>
               <span class="menu-item-muted">View</span>
-              <span class="menu-item-muted">Product</span>
+              <span class="menu-item-muted">Help</span>
             </div>
             <div class="mac-menubar-right">
               <span class="tray-icon-static" aria-hidden="true">
@@ -137,11 +138,15 @@
                 aria-controls="popoverWindow"
                 title="Toggle OpenPorts popover"
               >
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9"></circle>
-                  <ellipse cx="12" cy="12" rx="4.5" ry="9"></ellipse>
-                  <line x1="3.5" y1="9" x2="20.5" y2="9"></line>
-                  <line x1="3.5" y1="15" x2="20.5" y2="15"></line>
+                <svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <g transform="translate(3, 1.5)">
+                    <rect x="4.5" y="0" width="2" height="3" rx="1"></rect>
+                    <path d="M2,7.5 L9,7.5 C9.55228475,7.5 10,7.05228475 10,6.5 L10,4.5 C10,3.11928813 8.88071187,2 7.5,2 L3.5,2 C2.11928813,2 1,3.11928813 1,4.5 L1,6.5 C1,7.05228475 1.44771525,7.5 2,7.5 Z"></path>
+                    <rect x="2.6" y="6.9" width="1.8" height="3.6" rx="0.9"></rect>
+                    <rect x="6.6" y="6.9" width="1.8" height="3.6" rx="0.9"></rect>
+                    <rect x="0" y="12.5" width="11" height="2.6" rx="1.3"></rect>
+                    <circle cx="12.2" cy="2.1" r="1.8"></circle>
+                  </g>
                 </svg>
               </button>
               <span class="mac-clock" id="macClock">Sat 06:14</span>
@@ -224,11 +229,15 @@
                 <div class="pop-header">
                   <div class="pop-header-left">
                     <div class="pop-app-glyph" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <ellipse cx="12" cy="12" rx="4.5" ry="9"></ellipse>
-                        <line x1="3.5" y1="9" x2="20.5" y2="9"></line>
-                        <line x1="3.5" y1="15" x2="20.5" y2="15"></line>
+                      <svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor">
+                        <g transform="translate(3, 1.5)">
+                          <rect x="4.5" y="0" width="2" height="3" rx="1"></rect>
+                          <path d="M2,7.5 L9,7.5 C9.55228475,7.5 10,7.05228475 10,6.5 L10,4.5 C10,3.11928813 8.88071187,2 7.5,2 L3.5,2 C2.11928813,2 1,3.11928813 1,4.5 L1,6.5 C1,7.05228475 1.44771525,7.5 2,7.5 Z"></path>
+                          <rect x="2.6" y="6.9" width="1.8" height="3.6" rx="0.9"></rect>
+                          <rect x="6.6" y="6.9" width="1.8" height="3.6" rx="0.9"></rect>
+                          <rect x="0" y="12.5" width="11" height="2.6" rx="1.3"></rect>
+                          <circle cx="12.2" cy="2.1" r="1.8"></circle>
+                        </g>
                       </svg>
                     </div>
                     <div>
@@ -309,7 +318,7 @@
           <!-- Closed state prompt (placed below the desktop stage to avoid overlapping controls) -->
           <div class="popover-closed-hint" id="popoverClosedHint" hidden>
             <p>OpenPorts is waiting in the menu bar.</p>
-            <button class="btn btn-secondary btn-sm" id="reopenPopoverBtn" type="button">Click the network icon to open</button>
+            <button class="btn btn-secondary btn-sm" id="reopenPopoverBtn" type="button">Click the OpenPorts icon to open</button>
           </div>
 
           <p class="stage-caption">
@@ -339,7 +348,7 @@
               </svg>
             </div>
             <h3>Lives Quietly in the Menu Bar</h3>
-            <p>Runs as an accessory app (<code>LSUIElement = 1</code>) with zero Dock clutter. Clicking the <code>network</code> status item opens a crisp 360&times;440 SwiftUI popover and immediately refreshes your active listeners.</p>
+            <p>Runs as an accessory app (<code>LSUIElement = 1</code>) with zero Dock clutter. Clicking the menu bar icon opens a crisp 360&times;440 SwiftUI popover and immediately refreshes your active listeners.</p>
           </article>
 
           <article class="bento-card reveal">
@@ -567,7 +576,7 @@
         <div class="download-card reveal">
           <div class="download-card-main">
             <div class="download-brand">
-              <img class="download-icon" src="./favicon.svg" alt="" width="56" height="56">
+              <img class="download-icon" src="./AppIcon1024@1x.png" alt="" width="56" height="56">
               <div>
                 <div class="download-title-row">
                   <h3>OpenPorts for Apple Silicon</h3>
@@ -612,7 +621,7 @@
               <span class="dl-step-num">3</span>
               <div>
                 <strong>Launch in the menu bar</strong>
-                <span>Click the network icon to inspect and manage listening ports.</span>
+                <span>Click the OpenPorts menu bar icon to inspect and manage listening ports.</span>
               </div>
             </div>
           </div>
@@ -683,7 +692,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <img src="./favicon.svg" alt="" width="24" height="24">
+        <img class="footer-icon" src="./AppIcon1024@1x.png" alt="" width="24" height="24">
         <div>
           <strong>OpenPorts</strong>
           <p>An open-source macOS (Apple Silicon) menu bar utility built with SwiftUI &amp; TCA.</p>

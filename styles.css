@@ -236,8 +236,8 @@ kbd {
 
 .brand-icon {
   display: block;
-  border-radius: 7px;
-  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
 
 .nav-links {
@@ -1757,8 +1757,8 @@ kbd {
 
 .download-icon {
   display: block;
-  border-radius: 14px;
-  box-shadow: 0 10px 26px rgba(59, 130, 246, 0.35);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.4));
 }
 
 .download-title-row {
@@ -2024,6 +2024,11 @@ kbd {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.footer-icon {
+  display: block;
+  object-fit: contain;
 }
 
 .footer-brand strong {
